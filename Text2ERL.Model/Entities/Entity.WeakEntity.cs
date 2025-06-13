@@ -2,7 +2,7 @@
 {
     public class WeakEntity : Entity
     {
-        public Entity StrongEntity { get; set; }
-        public WeakRelation StrongEntityRelation { get; set; }
+        //public Entity StrongEntity { get; set; }
+        //public WeakRelation StrongEntityRelation { get; set; }
     }
 }

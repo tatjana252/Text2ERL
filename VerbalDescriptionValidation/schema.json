@@ -1,0 +1,82 @@
+﻿{
+  "title": "Verbal Model Extraction Result",
+  "type": "object",
+  "properties": {
+    "potentialSynonyms": {
+      "type": "array",
+      "description": "Groups of entity names that are strictly true synonyms—terms that are used fully interchangeably in the text to refer to exactly the same concept, with no difference in meaning or scope. Do not include terms that are related, similar, broader, narrower, a subtype, a category, or a part of a hierarchy (e.g., do not group together generic terms and their specific instances, or categories and their members). If no such synonym groups are found, return an empty array.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "entities": {
+            "type": "array",
+            "description": "Names of entities that are used strictly interchangeably with no hierarchical or subtype relationship.",
+            "items": { "type": "string" },
+            "minItems": 2
+          },
+          "comment": {
+            "type": "string",
+            "description": "Comment explaining why the terms are considered to be used interchangeably."
+          }
+        },
+        "required": [ "entities", "comment" ]
+      }
+    },
+    "confusingSentences": {
+      "type": "array",
+      "description": "Sentences or fragments that are confusing, with comments.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sentence": {
+            "type": "string",
+            "description": "The original confusing sentence or fragment."
+          },
+          "comment": {
+            "type": "string",
+            "description": "Comment explaining what makes this sentence confusing."
+          }
+        },
+        "required": [ "sentence", "comment" ]
+      }
+    },
+    "missingRelationshipMappings": {
+      "type": "array",
+      "description": "For each relationship, both directional mappings (from Entity A to Entity B and from Entity B to Entity A) should be explicitly defined. If only one direction is defined, include an entry showing the defined mapping, the missing mapping direction, and a clear comment explaining what is missing and why it is necessary to specify both.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "presentMapping": {
+            "type": "string",
+            "description": "The mapping that is defined in the text (e.g., 'Autor writes books')."
+          },
+          "missingMapping": {
+            "type": "string",
+            "description": "A clear statement of the mapping direction that is missing and should be defined (e.g., 'Specify how books relate to authors.')."
+          },
+          "comment": {
+            "type": "string",
+            "description": "Explanation of why this mapping is needed and the consequences of its absence."
+          }
+        },
+        "required": [ "presentMapping", "missingMapping", "comment" ]
+      }
+    },
+    "irrelevantFragments": {
+      "type": "array",
+      "description": "Fragments of sentences or sentences that are entirely unnecessary for entity-relationship modeling, such as general statements, metadata, introductions, conclusions, or any content that does not describe entities, attributes, or relationships in any way. Only include parts that provide no useful modeling information.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sentence": {
+            "type": "string",
+            "description": "The original sentence fragment or sentence that is completely unrelated to the definition or description of entities, relationships, or attributes."
+          }
+        },
+        "required": [ "sentence" ]
+      }
+    }
+
+  },
+  "required": [ "potentialSynonyms", "confusingSentences", "missingRelationshipMappings", "irrelevantFragments" ]
+}

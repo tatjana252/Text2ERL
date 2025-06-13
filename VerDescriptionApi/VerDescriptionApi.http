@@ -1,0 +1,6 @@
+@VerDescriptionApi_HostAddress = https://localhost:7262
+
+GET {{VerDescriptionApi_HostAddress}}/DescriptionQuality/
+Accept: application/json
+
+###

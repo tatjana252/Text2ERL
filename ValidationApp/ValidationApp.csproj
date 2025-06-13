@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ModelValidation\ModelValidation.csproj" />
+    <ProjectReference Include="..\Text2ERL.Logic\Text2ERL.Logic.csproj" />
+    <ProjectReference Include="..\Text2ERL.Model\Text2ERL.Model.csproj" />
+    <ProjectReference Include="..\VerbalDescriptionValidation\VerbalDescriptionValidation.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Text2ERL.Model\Text2ERL.Model.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="ai-validators\" />
+  </ItemGroup>
+
+</Project>

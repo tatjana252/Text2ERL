@@ -12,7 +12,7 @@ namespace Text2ERL.Model
              CoDomainEntity = weakEntity,
              LowerBound = lowerBound,
              UpperBound = upperBound,
-             Description = description
+             RoleName = description
             };
             Mapping2 = new Mapping
             {
@@ -20,7 +20,7 @@ namespace Text2ERL.Model
                 CoDomainEntity = strongEntity,
                 LowerBound = new CardinalityBound("1"),
                 UpperBound = new CardinalityBound("1"),
-                Description = "is identified by"
+                RoleName = "is identified by"
             };
         }
     }

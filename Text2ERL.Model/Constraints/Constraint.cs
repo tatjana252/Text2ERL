@@ -3,6 +3,6 @@
     public class Constraint
     {
         public string Name { get; set; }
-        public string Definition { get; set; }
+        public string Expression { get; set; }
     }
 }
