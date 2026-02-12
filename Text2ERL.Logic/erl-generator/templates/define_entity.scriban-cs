@@ -1,5 +1,4 @@
 ﻿entity {{ Name }} {
-	{{ for i in Attributes }}
-	{{ i.Name }} : {{ i.Type }},
-	{{ end }}
-}
+{{ for i in Attributes -}}
+   {{ "    " }} {{ i.Name }} : {{ i.Type }}{{ if !for.last }},{{ end }}
+{{ end }} }

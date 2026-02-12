@@ -53,7 +53,8 @@ namespace VerDescriptionApi.Controllers
         [HttpPost("code")]
         public async Task<ERLCode> GetErlCode(ERLModel model)
         {
-            return new ERLCode { Text = erlGen.GetERLCode(model) };
+            var result = erlGen.GetERLCode(model);
+            return new ERLCode { Text =  result};
         }
 
 

@@ -362,3 +362,8 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 /VerDescriptionApi/Properties/launchSettings.json
+/ConsoleApp/Properties/launchSettings.json
+/ConsoleApp/launchSettings.json
+/VerbalDescription–to–DomainModelTranslator/Properties/launchSettings.json
+/VerbalDescription–to–DomainModelTranslator/settings.json
+/VerDescriptionApi/appsettings.Development.json

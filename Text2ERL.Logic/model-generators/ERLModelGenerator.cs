@@ -11,17 +11,19 @@ namespace Text2ERL.Logic
 {
     public class ERLModelGenerator : IGptERLModelGenerator
     {
-        private GptModeler gptModeler;
-        public async Task<string> GenerateModelAsync(string text)
+
+        public ERLModelGenerator(string text)
         {
-            //string log = @"C:\Users\tanja\OneDrive - Fakultet organizacionih nauka\Radovi\EBT 2025\no-heuristics-final-2.txt";
+            this.text = text;
+        }
+        private GptModeler gptModeler;
+        private readonly string text;
+
+        public async Task<string> GenerateModelAsync()
+        {
             gptModeler = new GptModeler(text);
             string res = await gptModeler.SendMessageAsync(text);
-            //File.AppendAllText(log, res + Environment.NewLine);
-
-            string final = await gptModeler.SendMessageAsync("Revise additionally model and return the final result");
-
-            return final;
+            return res;
         }
     }
 }

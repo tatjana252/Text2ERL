@@ -1,0 +1,47 @@
+﻿{
+  "name": "entity_model",
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "entities": {
+        "type": "array",
+        "description": "List of domain entities",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Entity name",
+              "minLength": 1
+            },
+            "attributes": {
+              "type": "array",
+              "description": "Attributes belonging to this entity",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Attribute name",
+                    "minLength": 1
+                  },
+                  "type": {
+                    "type": "string",
+                    "description": "Attribute data type (STRING, INT, DATE, BOOL, DECIMAL, etc.)"
+                  }
+                },
+                "required": [ "name", "type" ]
+              }
+            }
+          },
+          "required": [ "name", "attributes" ]
+        }
+      }
+    },
+    "required": [ "entities" ]
+  },
+  "strict": true
+}

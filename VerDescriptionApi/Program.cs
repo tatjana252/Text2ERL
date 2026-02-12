@@ -11,7 +11,7 @@ builder.Services.AddControllers();
 
 builder.Services.AddScoped<VerbalDescriptionAssessmentAgent>();
 builder.Services.AddScoped<ERLGenService>();
-builder.Services.AddScoped<IGptERLModelGenerator, ERLModelGenerator>();
+builder.Services.AddScoped<IGptERLModelGenerator, HeuristicsERLModelGenerator>();
 builder.Services.AddScoped<IPrompt, ExtractErrorsPromt>();
 builder.Services.AddCors(options =>
 {

@@ -1,19 +1,17 @@
 ﻿{
   "title": "ERLModel",
   "type": "object",
-  "required": [ "Entities", "Relationships", "Constraints", "GeneralizationSpecializations", "Types" ],
+  "additionalProperties": false,
+  "required": [ "Entities", "Relationships", "GeneralizationSpecializations", "Types" ],
   "properties": {
     "Entities": {
       "type": "array",
+      "minItems": 1,
       "items": { "$ref": "#/$defs/Entity" }
     },
     "Relationships": {
       "type": "array",
       "items": { "$ref": "#/$defs/Relation" }
-    },
-    "Constraints": {
-      "type": "array",
-      "items": { "$ref": "#/$defs/Constraint" }
     },
     "GeneralizationSpecializations": {
       "type": "array",
@@ -25,91 +23,185 @@
     }
   },
   "$defs": {
+    "Evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "SentenceIds" ],
+      "properties": {
+        "SentenceIds": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 1
+        },
+        "Spans": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [ "SentenceId", "Text" ],
+            "properties": {
+              "SentenceId": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "Text": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+
+    "EntityType": {
+      "type": "string",
+      "enum": [ "normal", "weak", "aggregation" ]
+    },
+
+    "EntityCode": {
+      "type": "string",
+      "pattern": "^E\\d{3}$"
+    },
+    "AttributeCode": {
+      "type": "string",
+      "pattern": "^A\\d{3}$"
+    },
+    "RelationCode": {
+      "type": "string",
+      "pattern": "^R\\d{3}$"
+    },
+
+    "EntityRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "Code" ],
+      "properties": {
+        "Code": { "$ref": "#/$defs/EntityCode" }
+      }
+    },
+
+    "Attribute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "Code", "Name", "IsIdentifier", "Type" ],
+      "properties": {
+        "Code": { "$ref": "#/$defs/AttributeCode" },
+        "Name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "Aliases": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "IsIdentifier": { "type": "boolean" },
+        "Type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "DerivedExpression": { "type": "string" }
+       
+        },
+        "Evidence": { "$ref": "#/$defs/Evidence" }
+      }
+    },
+
     "Entity": {
       "type": "object",
-      "required": [ "Name", "Attributes", "Type" ],
+      "additionalProperties": false,
+      "required": [ "Code", "Name", "Attributes", "Type" ],
       "properties": {
-        "Name": { "type": "string" },
+        "Code": { "$ref": "#/$defs/EntityCode" },
+        "Name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "Aliases": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
         "Attributes": {
           "type": "array",
           "items": { "$ref": "#/$defs/Attribute" }
         },
-        "Constraints": {
-          "type": "array",
-          "items": { "$ref": "#/$defs/Constraint" }
-        },
-        "Type": { "$ref": "#/$defs/Constraint" }
+        
+        "Type": { "$ref": "#/$defs/EntityType" },
+        "Evidence": { "$ref": "#/$defs/Evidence" }
       }
     },
-    "Attribute": {
-      "type": "object",
-      "required": [ "Name", "IsIdentifier", "Type" ],
-      "properties": {
-        "Name": { "type": "string" },
-        "IsIdentifier": { "type": "boolean" },
-        "Type": { "type": "string" },
-        "Constraint": { "$ref": "#/$defs/Constraint" }
-      }
-    },
-    "Constraint": {
-      "type": "object",
-      "required": [ "Name", "Expression" ],
-      "properties": {
-        "Name": { "type": "string" },
-        "Expression": { "type": "string" }
-      }
-    },
+
     "CardinalityBound": {
       "type": "string",
       "pattern": "^(M|\\d+)$",
       "description": "A cardinality value such as 'M' or a non-negative integer"
     },
+
     "Mapping": {
       "type": "object",
-      "required": [ "DomainEntity", "CoDomainEntity", "UpperBound", "LowerBound" ],
+      "additionalProperties": false,
+      "required": [ "Domain", "CoDomain", "LowerBound", "UpperBound" ],
       "properties": {
-        "DomainEntity": { "$ref": "#/$defs/Entity" },
-        "CoDomainEntity": { "$ref": "#/$defs/Entity" },
-        "UpperBound": { "$ref": "#/$defs/CardinalityBound" },
+        "Domain": { "$ref": "#/$defs/EntityRef" },
+        "CoDomain": { "$ref": "#/$defs/EntityRef" },
         "LowerBound": { "$ref": "#/$defs/CardinalityBound" },
+        "UpperBound": { "$ref": "#/$defs/CardinalityBound" },
         "Description": { "type": "string" }
       }
     },
+
     "Relation": {
       "type": "object",
-      "required": [ "Name", "Mapping1", "Mapping2" ],
+      "additionalProperties": false,
+      "required": [ "Code", "Name", "Mapping1", "Mapping2"],
       "properties": {
-        "Name": { "type": "string" },
+        "Code": { "$ref": "#/$defs/RelationCode" },
+        "Name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "Aliases": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
         "Mapping1": { "$ref": "#/$defs/Mapping" },
-        "Mapping2": { "$ref": "#/$defs/Mapping" }
+        "Mapping2": { "$ref": "#/$defs/Mapping" },
+       
+        "Evidence": { "$ref": "#/$defs/Evidence" }
       }
     },
+
     "GeneralizationSpecialization": {
       "type": "object",
+      "additionalProperties": false,
       "required": [ "SuperEntity", "SubEntities", "LowerBound", "UpperBound" ],
       "properties": {
-        "SuperEntity": { "$ref": "#/$defs/Entity" },
+        "SuperEntity": { "$ref": "#/$defs/EntityRef" },
         "SubEntities": {
           "type": "array",
-          "items": { "$ref": "#/$defs/Entity" }
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/EntityRef" }
         },
         "LowerBound": { "$ref": "#/$defs/CardinalityBound" },
-        "UpperBound": { "$ref": "#/$defs/CardinalityBound" }
+        "UpperBound": { "$ref": "#/$defs/CardinalityBound" },
+        "Evidence": { "$ref": "#/$defs/Evidence" }
       }
     },
-    "Type": {
-      "type": "string",
-      "enum": [ "weak", "normal", "aggregation" ],
-      "description": "Classification of the entity"
-    },
+
     "SemanticType": {
       "type": "object",
+      "additionalProperties": false,
       "required": [ "Name", "PredefinedType" ],
       "properties": {
-        "Name": { "type": "string" },
-        "PredefinedType": { "type": "string" },
-        "Constraint": { "$ref": "#/$defs/Constraint" }
+        "Name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "PredefinedType": {
+          "type": "string",
+          "minLength": 1
+        }
+      
       }
     }
   }
-}

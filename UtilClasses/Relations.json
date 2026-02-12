@@ -1,0 +1,52 @@
+[
+	{
+		"name": "submit_relation_candidates",
+		"description": "Return extracted relation candidates from preprocessing.",
+		"parameters": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": [ "relationCandidates" ],
+			"properties": {
+				"relationCandidates": {
+					"title": "RelationCandidates",
+					"type": "array",
+					"minItems": 0,
+					"items": {
+						"type": "object",
+						"additionalProperties": false,
+						"required": [ "sentenceId", "source", "verb", "verbLemma", "target", "cues" ],
+						"properties": {
+							"sentenceId": {
+								"type": "string",
+								"description": "Sentence ID in format S1, S2, S3, etc."
+							},
+							"source": { "type": "string" },
+							"verb": { "type": "string" },
+							"verbLemma": {
+								"type": "string",
+								"description": "Lemma of the verb or empty string if unknown."
+							},
+							"target": { "type": "string" },
+							"cues": {
+								"type": "object",
+								"additionalProperties": false,
+								"required": [ "modality", "quantifierText" ],
+								"properties": {
+									"modality": {
+										"type": "string",
+										"enum": [ "must", "may", "can", "unknown" ],
+										"description": "Obligation/capability modality."
+									},
+									"quantifierText": {
+										"type": "string",
+										"description": "Quantifier text or empty string if none."
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+]

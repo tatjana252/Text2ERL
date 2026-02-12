@@ -14,6 +14,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Text2ERL.Model\Text2ERL.Model.csproj" />
+    <ProjectReference Include="..\UtilClasses\UtilClasses.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -34,7 +34,7 @@ ERLModel model = new ERLModel
 var entities = model.Entities.Select(e =>
         new
         {
-            EntityName = e.Name,
+            Name = e.Name,
             Attributes = e.Attributes.Select(a => new
             {
                 Name = a.Name,

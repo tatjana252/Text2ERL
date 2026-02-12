@@ -1,0 +1,27 @@
+﻿{
+  "name": "entity_list",
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "entities": {
+        "type": "array",
+        "description": "List of extracted domain entities",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Entity name",
+              "minLength": 1
+            }
+          },
+          "required": [ "name" ]
+        }
+      }
+    },
+    "required": [ "entities" ]
+  },
+  "strict": true
+}

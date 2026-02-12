@@ -9,6 +9,14 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Text2ERL.Logic\Text2ERL.Logic.csproj" />
+    <ProjectReference Include="..\UtilClasses\UtilClasses.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="launchSettings.json">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>Never</CopyToPublishDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

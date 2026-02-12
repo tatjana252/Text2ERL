@@ -6,7 +6,7 @@ namespace Text2ERL.Logic.GptApi
 {
     public class OpenAi
     {
-        public OpenAi(string text, string model = "o3-mini-2025-01-31", float temp = 0.0F)
+        public OpenAi(string text, string model = "gpt-5-mini", float temp = 1)
         {
             openai = new OpenAIClient(api_key);
             client = openai.GetChatClient(model);

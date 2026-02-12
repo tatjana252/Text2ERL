@@ -59,7 +59,9 @@ namespace VerbalDescriptionValidation
             ChatCompletion completion = await client.CompleteChatAsync(messageHistory, options);
             string response = completion.Content[0].Text;
             messageHistory.Add(new AssistantChatMessage(response));
-            return JsonSerializer.Deserialize<VerbalModelExtractionResult>(response, new JsonSerializerOptions() {  PropertyNameCaseInsensitive = true });
+            var res =  JsonSerializer.Deserialize<VerbalModelExtractionResult>(response, new JsonSerializerOptions() {  PropertyNameCaseInsensitive = true });
+            res.MissingRelationshipMappings = res.MissingRelationshipMappings.Where(m => m.IsMissing).ToList();
+            return res;
         }
     }
 }

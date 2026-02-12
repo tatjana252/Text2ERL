@@ -6,7 +6,7 @@ namespace Text2ERL.Logic.GptApi
 {
     internal class GptModeler
     {
-        public GptModeler(string text, string model = "gpt-4o-2024-08-06", float temp = 0.0F)
+        public GptModeler(string text, float temp = 0.0F)
         {
             openai = new OpenAIClient(api_key);
             client = openai.GetChatClient(model);
@@ -15,6 +15,7 @@ namespace Text2ERL.Logic.GptApi
         }
 
         private static string api_key = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
+        private static string model = Environment.GetEnvironmentVariable("MODEL") ?? "gpt-5-mini";
         private OpenAIClient openai;
         private ChatClient client;
         private readonly List<ChatMessage> messageHistory;
@@ -32,13 +33,25 @@ namespace Text2ERL.Logic.GptApi
 
         private ChatCompletionOptions BuildChatOptions(float temp)
         {
-            string schemaJson = File.ReadAllText("C:\\Users\\tanja\\source\\repos\\Text2ERL\\Text2ERL.Model\\ERLSchema.json");
+            string schemaJson = File.ReadAllText("C:\\Users\\tanja\\source\\repos\\Text2ERL\\UtilClasses\\model.json");
+            var schemaWrapper = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(schemaJson);
+
+            var schemaRoot = schemaWrapper.ValueKind == System.Text.Json.JsonValueKind.Array
+                ? schemaWrapper[0]
+                : schemaWrapper;
+
+            string schemaName = schemaRoot.GetProperty("name").GetString()!;
+            var schemaObject = schemaRoot.TryGetProperty("schema", out var schemaElement)
+                ? schemaElement
+                : schemaRoot.GetProperty("parameters");
+            bool isStrict = schemaRoot.TryGetProperty("strict", out var strictElement) && strictElement.GetBoolean();
 
             return new()
             {
                 ResponseFormat = ChatResponseFormat.CreateJsonSchemaFormat(
-                   jsonSchemaFormatName: "Classes",
-                     jsonSchema: BinaryData.FromBytes(Encoding.UTF8.GetBytes(schemaJson)))
+                   jsonSchemaFormatName: schemaName,
+                   jsonSchema: BinaryData.FromBytes(Encoding.UTF8.GetBytes(schemaObject.GetRawText())),
+                   jsonSchemaIsStrict: isStrict)
             };
         }
 

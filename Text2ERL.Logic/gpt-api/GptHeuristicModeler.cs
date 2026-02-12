@@ -11,8 +11,10 @@ namespace Text2ERL.Logic.GptApi
     internal class GptHeuristicModeler
     {
 
-        public GptHeuristicModeler(string text, string model = "gpt-4o-2024-08-06", float temp = 0.0F)
+        public GptHeuristicModeler(string text, string schema, string currentModel = "", string model = "gpt-5-mini", float temp = 1)
         {
+            this.schema = schema;
+            this.currentModel = currentModel;
             openai = new OpenAIClient(api_key);
             client = openai.GetChatClient(model);
             messageHistory = InitializeSystemPrompt(text);
@@ -23,30 +25,43 @@ namespace Text2ERL.Logic.GptApi
         private OpenAIClient openai;
         private ChatClient client;
         private readonly List<ChatMessage> messageHistory;
+        private readonly string currentModel;
+        private readonly string schema;
         private ChatCompletionOptions options;
 
         private List<ChatMessage> InitializeSystemPrompt(string text)
         {
             List<ChatMessage> result = new List<ChatMessage>();
             result.Add(new SystemChatMessage(
-                "You are an AI assistant designed to extract entity-relationship models from natural language descriptions. You will first receive a verbal system description, followed by a series of heuristics to apply step by step. Follow each heuristic carefully to construct the model."
+                "You are an AI assistant designed to extract entity-relationship models from natural language descriptions. You will first receive a verbal system description, followed by heuristics/guidlines how to improve model or identify concepts."
                 ));
             result.Add(new SystemChatMessage(
-                "You will receive a description first, then heuristics one by one. Follow each heuristic step by step to construct the model."
+                "You will receive a description first, then heuristics one by one. Follow each heuristic to construct the model."
                 ));
+            if(currentModel is not null)
+            result.Add(new SystemChatMessage(
+           currentModel
+             ));
             result.Add(new UserChatMessage(text));
             return result;
         }
 
         private ChatCompletionOptions BuildChatOptions(float temp)
         {
-            string schemaJson = File.ReadAllText("C:\\Users\\tanja\\source\\repos\\Text2ERL\\Text2ERL.Model\\ERLSchema.json");
+            string schemaJson = File.ReadAllText(schema);
+            var schemaObject = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(schemaJson);
+            
+            string schemaName = schemaObject.TryGetProperty("title", out var titleElement) 
+                ? titleElement.GetString()! 
+                : "PreprocessingLite";
 
             return new()
             {
                 ResponseFormat = ChatResponseFormat.CreateJsonSchemaFormat(
-                   jsonSchemaFormatName: "Classes",
-                     jsonSchema: BinaryData.FromBytes(Encoding.UTF8.GetBytes(schemaJson)))
+                   jsonSchemaFormatName: schemaName,
+                   jsonSchema: BinaryData.FromBytes(Encoding.UTF8.GetBytes(schemaJson)),
+                   jsonSchemaIsStrict: true),
+                Temperature = temp
             };
         }
 
@@ -58,7 +73,7 @@ namespace Text2ERL.Logic.GptApi
             {
                 ChatCompletion completion = await client.CompleteChatAsync(messageHistory, options);
                 string response = completion.Content[0].Text;
-                messageHistory.Add(new AssistantChatMessage(response));
+                //messageHistory.Add(new AssistantChatMessage(response));
                 return response;
             }
             catch (Exception)

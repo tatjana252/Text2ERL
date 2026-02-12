@@ -10,7 +10,14 @@ namespace VerbalDescriptionValidation
     {
         public string GetPrompt()
         {
-            return "You are an expert in conceptual modeling and entity-relationship extraction from natural language text.\nGiven the following verbal (textual) model, analyze it and extract information according to these instructions:\nPotential Synonyms: Identify groups of entity names that may be synonyms (i.e., different words/phrases that might refer to the same concept in the domain). For each group, briefly explain why you consider them synonyms.\nConfusing Sentences: Identify sentences or fragments that are confusing, ambiguous, or difficult to interpret in the context of entity-relationship modeling. For each, provide the original sentence or fragment and a brief comment about what makes it confusing.\nIdentify relationships between entities described in the text. For each relationship, determine whether both directional mappings are explicitly defined somewhere in the text (even if in different sentences). Only include a missing mapping if it is completely absent across the entire description. Also check whether key details such as cardinality or direction are missing or unclear. For each issue found, quote the relevant sentence that defines the relationship, and clearly explain what part is missing and why it matters. Important: Do not report a mapping as missing if the reverse direction is stated elsewhere in the text, even if in a different sentence.\nIrrelevant Fragments: Find sentences or sentence fragments that are irrelevant for entity-relationship modeling (for example, general statements, metadata, unrelated information, etc.). Return the original fragment only.";
+            return "You are an expert in conceptual (ER/EER) modeling. Check the quality of the following verbal description used for ER modeling. Report only issues that are important for correct and unambiguous entity–relationship modeling. Do not comment on stylistic or minor wording differences.\n\n" +
+        "In particular, verify that relationships are clearly defined on both sides. A missing relationship mapping should be reported only if one side of a relationship is completely absent in the entire description.\n\n" +
+        "Example:\n" +
+        "Description: \"A customer places many orders. Each order is placed by exactly one customer.\"\n" +
+        "Result: No missing relationship mapping (both sides are present).\n\n" +
+        "Description: \"Each order contains multiple products.\"\n" +
+        "Result: Missing relationship mapping from Product to Order.\n Before sending result if result is no missing mappings then remove it. Don't show when there are no missing mappings.";
+
         }
     }
 }
