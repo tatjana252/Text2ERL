@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace UtilClasses.Preprocessing
+namespace UtilClasses.preprocessing
 {
     public record class PreprocessingResult
     {
