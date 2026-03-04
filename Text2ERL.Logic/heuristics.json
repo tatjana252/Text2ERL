@@ -1,0 +1,56 @@
+[
+  {
+    "type": "preprocessing",
+    "items": [
+      "Sentence Indexing: Split the input text into sentences and assign sequential IDs (S1, S2, ...), preserving the original sentence text.",
+      "Entity Candidate Extraction: Extract only noun or noun-phrase candidates that denote identifiable domain objects (i.e., concepts that can have multiple instances or participate in relationships); exclude value or attribute terms  and descriptor or grouping nouns that merely package attributes unless the text explicitly treats them as independent records; normalize names to singular PascalCase and retain only aliases that occur in the text.",
+      "Relation Candidate Extraction: Identify verb phrases that connect two entity candidates within the same sentence and extract (source, verb, target) triples only when both endpoints are entities.",
+      "Attribute Filtering: Do not create relation candidates when a verb links an entity to a value-like phrase (e.g., codes, dates, quantities); treat such phrases as attributes rather than relationships.",
+      "Cue Capture: When present, record modality cues (may, can, must) and simple quantifier phrases (one, many, several, at a time) without translating them into cardinality bounds."
+    ]
+  },
+  {
+    "type": "entities",
+    "items": [
+      "Canonical Naming: Use singular PascalCase; normalize whitespace and casing. Store synonyms, abbreviations, and surface forms as metadata aliases.",
+      "Identity Requirement: Promote to Entity only if the concept requires independent identity, tracking, or persistence. Concepts identified only by their value should be Value Types.",
+      "Lifecycle Test: Model as an Entity if the concept has a defined state-transition lifecycle or is referenced across multiple independent statements.",
+      "Evidence Grounding: Every entity must reference specific Sentence IDs for traceability. Mark entities with weak evidence as 'tentative' rather than omitting them.",
+      "Confidence Threshold: Require at least two independent signals (e.g., multiple relationships, attributes, or identifiers). If fewer signals exist, exclude or mark as tentative.",
+      "Attribute Preference: If a concept merely qualifies, counts, or classifies another (e.g., status, quantity, type), model it as an Attribute or Value Object.",
+      "Associative Promotion: Promote a many-to-many relationship to an Associative Entity only if the link carries its own attributes, constraints, timestamps, or status.",
+      "Role/Actor Demotion: Treat concepts that perform actions but lack persistent domain data as Actors or Roles rather than Entities.",
+      "Low Participation Filter: Downgrade concepts appearing in only one sentence with a single relationship and no attributes to a Narrative Element.",
+      "Singleton/Context Suppression: Exclude global containers, environments, or framing nouns (e.g., 'The System') unless they carry unique business data or domain rules.",
+      "Exclusion Rule: Reject technical, UI, or implementation artifacts unless the text assigns them specific business semantics or domain-level relationships.",
+      "Context Container Filter: If a noun only describes where operations occur without carrying identifiers or domain data, treat it as Contextual Scope."
+    ]
+  },
+  {
+    "type": "attributes",
+    "items": [
+      "Possession Rule: Attach properties to the entity they describe; if a property is used by multiple entities, treat it as a reusable Value Type rather than duplicating inconsistent attributes.",
+      "Identifier Detection: Treat identifiers as candidates (not automatic primaries); classify as identifier only when the text implies uniqueness or identity; allow composite identifiers when multiple fields jointly identify.",
+      "Derived Data: Mark values as derived when the text indicates computation, aggregation, or dependence on other attributes; derived values may be stored but must be labeled as derived.",
+      "Type Inference: Infer types using lexical cues and structural patterns; keep an Unknown type when cues conflict, and avoid over-specific typing."
+    ]
+  },
+  {
+    "type": "relationships",
+    "items": [
+      "Verb Mapping: Map action verbs to relationships; treat 'has/contains/includes' as relationship by default unless it is clearly a simple attribute; treat 'is a' patterns as generalization/specialization.",
+      "Cardinality Mapping: Derive bounds from explicit quantifiers; map obligations (must/always/exactly) and options (may/can/optional) carefully; if only one side is specified, keep the other side unknown rather than guessing.",
+      "Referential Integrity: Ensure each relationship endpoint is a retained entity; if an endpoint was demoted, convert the relationship into an attribute or constraint as appropriate.",
+      "Inverse Logic: Define direction from the sentence; compute the inverse name deterministically and keep inverse bounds consistent; avoid introducing a second redundant relationship when one bidirectional relationship representation is used."
+    ]
+  },
+  {
+    "type": "polishing",
+    "items": [
+      "Redundancy Scrub: Merge duplicates by normalized name plus alias overlap and evidence similarity; keep distinct concepts separate when they have different attributes, roles, or constraints.",
+      "Coherence Check: Allow multiple connected components when the text contains independent subdomains; otherwise prefer connectivity and flag isolated entities/relations for review.",
+      "Complexity Reduction: Prefer the smallest model that preserves required distinctions; do not collapse entities that carry different constraints or participate in different relationship structures.",
+      "Strict Output: Return ONLY a valid JSON object. No conversational filler, no markdown formatting, and no explanations."
+    ]
+  }
+]

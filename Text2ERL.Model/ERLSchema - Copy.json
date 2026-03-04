@@ -1,0 +1,115 @@
+﻿{
+  "title": "ERLModel",
+  "type": "object",
+  "required": [ "Entities", "Relationships", "Constraints", "GeneralizationSpecializations", "Types" ],
+  "properties": {
+    "Entities": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Entity" }
+    },
+    "Relationships": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Relation" }
+    },
+    "Constraints": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Constraint" }
+    },
+    "GeneralizationSpecializations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/GeneralizationSpecialization" }
+    },
+    "Types": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/SemanticType" }
+    }
+  },
+  "$defs": {
+    "Entity": {
+      "type": "object",
+      "required": [ "Name", "Attributes", "Type" ],
+      "properties": {
+        "Name": { "type": "string" },
+        "Attributes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Attribute" }
+        },
+        "Constraints": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Constraint" }
+        },
+        "Type": { "$ref": "#/$defs/Constraint" }
+      }
+    },
+    "Attribute": {
+      "type": "object",
+      "required": [ "Name", "IsIdentifier", "Type" ],
+      "properties": {
+        "Name": { "type": "string" },
+        "IsIdentifier": { "type": "boolean" },
+        "Type": { "type": "string" },
+        "Constraint": { "$ref": "#/$defs/Constraint" }
+      }
+    },
+    "Constraint": {
+      "type": "object",
+      "required": [ "Name", "Expression" ],
+      "properties": {
+        "Name": { "type": "string" },
+        "Expression": { "type": "string" }
+      }
+    },
+    "CardinalityBound": {
+      "type": "string",
+      "pattern": "^(M|\\d+)$",
+      "description": "A cardinality value such as 'M' or a non-negative integer"
+    },
+    "Mapping": {
+      "type": "object",
+      "required": [ "DomainEntity", "CoDomainEntity", "UpperBound", "LowerBound" ],
+      "properties": {
+        "DomainEntity": { "$ref": "#/$defs/Entity" },
+        "CoDomainEntity": { "$ref": "#/$defs/Entity" },
+        "UpperBound": { "$ref": "#/$defs/CardinalityBound" },
+        "LowerBound": { "$ref": "#/$defs/CardinalityBound" },
+        "Description": { "type": "string" }
+      }
+    },
+    "Relation": {
+      "type": "object",
+      "required": [ "Name", "Mapping1", "Mapping2" ],
+      "properties": {
+        "Name": { "type": "string" },
+        "Mapping1": { "$ref": "#/$defs/Mapping" },
+        "Mapping2": { "$ref": "#/$defs/Mapping" }
+      }
+    },
+    "GeneralizationSpecialization": {
+      "type": "object",
+      "required": [ "SuperEntity", "SubEntities", "LowerBound", "UpperBound" ],
+      "properties": {
+        "SuperEntity": { "$ref": "#/$defs/Entity" },
+        "SubEntities": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Entity" }
+        },
+        "LowerBound": { "$ref": "#/$defs/CardinalityBound" },
+        "UpperBound": { "$ref": "#/$defs/CardinalityBound" }
+      }
+    },
+    "Type": {
+      "type": "string",
+      "enum": [ "weak", "normal", "aggregation" ],
+      "description": "Classification of the entity"
+    },
+    "SemanticType": {
+      "type": "object",
+      "required": [ "Name", "PredefinedType" ],
+      "properties": {
+        "Name": { "type": "string" },
+        "PredefinedType": { "type": "string" },
+        "Constraint": { "$ref": "#/$defs/Constraint" }
+      }
+    }
+  }
+}

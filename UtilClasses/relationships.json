@@ -1,0 +1,81 @@
+﻿{
+  "name": "relationship_model",
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "relationships": {
+        "type": "array",
+        "description": "List of relationships between entities",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Relationship name",
+              "minLength": 1
+            },
+            "sourceEntity": {
+              "type": "string",
+              "description": "Name of the source entity",
+              "minLength": 1
+            },
+            "destinationEntity": {
+              "type": "string",
+              "description": "Name of the destination entity",
+              "minLength": 1
+            },
+
+            "cardinality": {
+              "type": "object",
+              "description": "Cardinality from source to destination",
+              "additionalProperties": false,
+              "properties": {
+                "lowerBound": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Minimum number of destination instances per one source instance"
+                },
+                "upperBound": {
+                  "type": "integer",
+                  "minimum": -1,
+                  "description": "Maximum number of destination instances per one source instance (-1 means many)"
+                }
+              },
+              "required": [ "lowerBound", "upperBound" ]
+            },
+
+            "inverseCardinality": {
+              "type": "object",
+              "description": "Cardinality from destination to source (inverse direction)",
+              "additionalProperties": false,
+              "properties": {
+                "lowerBound": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Minimum number of source instances per one destination instance"
+                },
+                "upperBound": {
+                  "type": "integer",
+                  "minimum": -1,
+                  "description": "Maximum number of source instances per one destination instance (-1 means many)"
+                }
+              },
+              "required": [ "lowerBound", "upperBound" ]
+            }
+          },
+          "required": [
+            "name",
+            "sourceEntity",
+            "destinationEntity",
+            "cardinality",
+            "inverseCardinality"
+          ]
+        }
+      }
+    },
+    "required": [ "relationships" ]
+  },
+  "strict": true
+}

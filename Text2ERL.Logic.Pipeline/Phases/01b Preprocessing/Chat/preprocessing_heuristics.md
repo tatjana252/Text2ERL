@@ -1,0 +1,6 @@
+Sentence Indexing: Split the input text into sentences and assign sequential IDs (S1, S2, ...), preserving the original sentence text.
+Entity Candidate Extraction: Extract only noun or noun-phrase candidates that denote identifiable domain objects (i.e., concepts that can have multiple instances or participate in relationships);
+exclude value or attribute terms  and descriptor or grouping nouns that merely package attributes unless the text explicitly treats them as independent records; normalize names to singular PascalCase and retain only aliases that occur in the text. exclude singleton concepts that are inherently unique in the described system (e.g., organization, company, information system) unless the text explicitly models multiple instances.
+Relation Candidate Extraction: Identify verb phrases that connect two entity candidates within the same sentence and extract (source, verb, target) triples only when both endpoints are entities.
+Attribute Filtering: Do not create relation candidates when a verb links an entity to a value-like phrase (e.g., codes, dates, quantities); treat such phrases as attributes rather than relationships.
+Cue Capture: When present, record modality cues (may, can, must) and simple quantifier phrases (one, many, several, at a time) without translating them into cardinality bounds

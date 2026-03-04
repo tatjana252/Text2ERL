@@ -1,0 +1,69 @@
+{
+  "title": "extract_preprocessing",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "entityCandidates",
+    "propertyCandidates"
+  ],
+  "properties": {
+    "entityCandidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [ "name", "lemma", "sentenceIds", "aliases" ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Canonical candidate name (singular, PascalCase preferred)."
+          },
+          "lemma": {
+            "type": "string",
+            "description": "Lemma of the name."
+          },
+          "aliases": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Surface forms found in the text. Use empty array if none."
+          },
+          "sentenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Sentence IDs in format S1, S2, S3, etc."
+            }
+          }
+        }
+      }
+    },
+    "propertyCandidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [ "sentenceId", "owner", "cue", "properties" ],
+        "properties": {
+          "sentenceId": {
+            "type": "string",
+            "description": "Sentence ID in format S1, S2, S3, etc."
+          },
+          "owner": {
+            "type": "string",
+            "description": "Entity candidate that owns these properties."
+          },
+          "cue": {
+            "type": "string",
+            "enum": [ "has", "identifiedBy", "records", "noted" ],
+            "description": "How the properties were expressed."
+          },
+          "properties": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Raw property names as mentioned in the text."
+          }
+        }
+      }
+    }
+  }
+}

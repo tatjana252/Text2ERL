@@ -1,0 +1,119 @@
+﻿[
+  {
+    "name": "finalize_erl_model",
+    "description": "Finalize the ERL model by returning entities and relationships with cardinalities.",
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "attributes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Attribute data type (STRING, INT, DATE, BOOL, DECIMAL, etc.)",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "type"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "name",
+              "attributes"
+            ]
+          }
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sourceEntity": {
+                "type": "string",
+                "minLength": 1
+              },
+              "destinationEntity": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cardinality": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "lowerBound": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "upperBound": {
+                    "type": "integer",
+                    "description": "Use -1 for many, otherwise a positive integer"
+                  }
+                },
+                "required": [
+                  "lowerBound",
+                  "upperBound"
+                ]
+              },
+              "inverseCardinality": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "lowerBound": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "upperBound": {
+                    "type": "integer",
+                    "description": "Use -1 for many, otherwise a positive integer"
+                  }
+                },
+                "required": [
+                  "lowerBound",
+                  "upperBound"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "sourceEntity",
+              "destinationEntity",
+              "cardinality",
+              "inverseCardinality"
+            ]
+          }
+        }
+      },
+      "required": [
+        "entities",
+        "relationships"
+      ]
+    }
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "title": "lemmatize_relations",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [ "relationCandidates" ],
+  "properties": {
+    "relationCandidates": {
+      "title": "RelationCandidates",
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [ "verb", "verbLemma" ],
+        "properties": {
+
+          "verb": { "type": "string" },
+          "verbLemma": {
+            "type": "string",
+            "description": "Lemma of the verb or empty string if unknown. If the verb is a preposition, leave only preposition."
+          }
+        }
+      }
+    }
+  }
+}

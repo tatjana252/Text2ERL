@@ -1,0 +1,135 @@
+﻿{
+  "title": "PreprocessingResult",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sentences",
+    "entityCandidates",
+    "relationCandidates",
+    "propertyCandidates",
+    "notes"
+  ],
+  "properties": {
+    "sentences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [ "id", "text", "resolvedText" ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Sentence ID in format S1, S2, S3, etc."
+          },
+          "text": {
+            "type": "string",
+            "description": "Original sentence text."
+          },
+          "resolvedText": {
+            "type": "string",
+            "description": "Sentence text with pronouns resolved to entity references. If unchanged or ambiguous, repeat 'text'."
+          }
+        }
+      }
+    },
+
+    "entityCandidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [ "name", "sentenceIds", "aliases" ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Canonical candidate name (singular, PascalCase preferred)."
+          },
+          "aliases": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Surface forms found in the text. Use empty array if none."
+          },
+          "sentenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Sentence IDs in format S1, S2, S3, etc."
+            }
+          }
+        }
+      }
+    },
+
+    "relationCandidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [ "sentenceId", "source", "verb", "target", "cues" ],
+        "properties": {
+          "sentenceId": {
+            "type": "string",
+            "description": "Sentence ID in format S1, S2, S3, etc."
+          },
+          "source": { "type": "string" },
+          "verb": { "type": "string" },
+          "target": { "type": "string" },
+          "cues": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [ "modality", "quantifierText" ],
+            "properties": {
+              "modality": {
+                "type": "string",
+                "enum": [ "must", "may", "can", "unknown" ],
+                "description": "Obligation/capability modality."
+              },
+              "quantifierText": {
+                "type": "string",
+                "enum": [ "one", "many", "multiple", "several", "optional", "unknown" ],
+                "description": "Normalized quantifier category inferred from the text.",
+                "default": "unknown"
+              }
+
+            }
+          }
+        }
+      }
+    },
+
+    "propertyCandidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [ "sentenceId", "owner", "cue", "properties" ],
+        "properties": {
+          "sentenceId": {
+            "type": "string",
+            "description": "Sentence ID in format S1, S2, S3, etc."
+          },
+          "owner": {
+            "type": "string",
+            "description": "Entity candidate that owns these properties."
+          },
+          "cue": {
+            "type": "string",
+            "enum": [ "has", "identifiedBy", "records", "noted" ],
+            "description": "How the properties were expressed."
+          },
+          "properties": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Raw property names as mentioned in the text."
+          }
+        }
+      }
+    },
+
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Warnings or ambiguities. Use empty array if none."
+    }
+  }
+}

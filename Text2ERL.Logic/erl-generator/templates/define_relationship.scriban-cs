@@ -1,0 +1,5 @@
+﻿relation <{{ relationship_name }}> {
+    {{ entity1_name }} ({{ entity1_min_cardinality }},{{ entity1_max_cardinality }}) - ({{ entity2_min_cardinality }},{{ entity2_max_cardinality }}) <{{ entity2_name }}>
+{{~ if constraints && constraints.size > 0 ~}}
+{{~ end ~}}
+}
