@@ -35,7 +35,7 @@ namespace TEXTER.Logic.Phases._01_Preprocessing
             context.PreprocessingResult.EntityCandidates = result.EntityCandidates;
             context.PreprocessingResult.RelationCandidates = result.RelationCandidates;
             context.PreprocessingResult.PropertyCandidates = result.PropertyCandidates;
-            context.PreprocessingResult.Print(context);
+      //      context.PreprocessingResult.Print(context);
             
         }
 

@@ -16,5 +16,6 @@ namespace TEXTER.Logic.Pipeline
         public string TextualDescription { get; set; }
         public PreprocessingResult PreprocessingResult { get; internal set; } = new();
         public List<string> Errors { get; set; } = [];
+        public RelationResult Relations { get; internal set; }
     }
 }

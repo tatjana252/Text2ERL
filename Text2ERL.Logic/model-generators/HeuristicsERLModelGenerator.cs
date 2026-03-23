@@ -3,7 +3,7 @@ using System.Text.Json;
 using Text2ERL.Logic.gpt_api;
 using Text2ERL.Logic.GptApi;
 using UtilClasses;
-using UtilClasses.Preprocessing;
+using UtilClasses.preprocessing;
 
 namespace Text2ERL.Logic
 {

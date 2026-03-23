@@ -65,15 +65,27 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [ "sentenceId", "source", "verb", "target", "cues" ],
+        "required": [ "sentenceId", "source", "verb", "target", "cues", "relationType", "properties" ],
         "properties": {
           "sentenceId": {
             "type": "string",
             "description": "Sentence ID in format S1, S2, S3, etc."
           },
+          "relationType": {
+            "type": "string",
+            "enum": [ "has-a", "is-a", "verbal" ],
+            "description": "Type of relation."
+          },
           "source": { "type": "string" },
           "verb": { "type": "string" },
           "target": { "type": "string" },
+          "properties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Attributes that describe this relationship rather than either endpoint. Empty array if none."
+          },
           "cues": {
             "type": "object",
             "additionalProperties": false,

@@ -9,15 +9,16 @@ using TEXTER.Preprocessing.Domain;
 
 namespace TEXTER.Logic.Phases._04_Resolve_relations
 {
-    /// <summary>
-    /// Unordered endpoints key (A,B) + predicate (Z).
-    /// A and B are normalized by ordinal sort so A <= B.
-    /// </summary>
     public readonly record struct EndpointsKey(string A, string B, string Z)
     {
         public static EndpointsKey Create(string x, string y, string z)
             => string.CompareOrdinal(x, y) <= 0 ? new(x, y, z) : new(y, x, z);
     }
+
+    //mislim da nigde ne koristis dobijene relacije iz prethodne faze koja treba da vrati leme
+    //imas i dalje problem sa adverse effects, znaci uvedi set onih pravila u resolve relations,
+    // jedino sto ne znam sta onda da radim sa tim, znaci ako je attribut izbacim iz liste entititeta
+    // takodje imas problem da negde ostaju relacije bez naziva, mozda treba jos jedna validacija modela nakon resolving errors
 
     public class _04ResolveRelations : IPipelinePhase
     {
@@ -25,33 +26,29 @@ namespace TEXTER.Logic.Phases._04_Resolve_relations
         {
             var resolvedRelations = new List<Relationship>();
 
-            var candidates = context.PreprocessingResult?.RelationCandidates ?? new List<RelationCandidate>();
-
-            var groups = candidates.GroupBy(rc => EndpointsKey.Create(rc.Source, rc.Target, rc.VerbLemma));
+            var groups = context.Relations.RelationGroups;
 
             foreach (var g in groups)
             {
-                var list = g.ToList();
+                var list = g.Relations;
                 if (list.Count == 0) continue;
 
-                // Pick one candidate for each direction: A->B and B->A.
-                var (forward, backward) = PickDirections(list, g.Key.A, g.Key.B);
+                //izdvoj koje imaju 3 ili vise entiteta
 
-                // If neither direction can be picked, skip.
+                var (forward, backward) = PickDirections(list, g.Relations[0].Source, g.Relations[0].Target);
+
                 if (forward is null && backward is null)
                 {
-                    context.Errors.Add($"Direction missing for {g.Key}.");
+                    context.Errors.Add($"Direction missing for {g.Name}.");
                     continue;
                 }
 
-                // Choose the direction to display deterministically.
                 var chosen = PreferForward(forward, backward);
                 var inverse = chosen == forward ? backward : forward;
 
                 if (inverse is null)
-                    context.Errors.Add($"Missing inverse direction for {g.Key} (count={list.Count}).");
+                    context.Errors.Add($"Missing inverse direction for {g.Name} (count={list.Count}).");
 
-                // If bounds are missing, log, but do not block relationship creation.
                 if (!HasBoundsEvidence(chosen))
                     context.Errors.Add($"Unknown bounds: {JsonSerializer.Serialize(chosen)} {chosen.SentenceId}");
 
@@ -60,7 +57,7 @@ namespace TEXTER.Logic.Phases._04_Resolve_relations
 
                 var rel = new Relationship
                 {
-                    ID = g.Key.ToString(),
+                    ID = g.Name.ToString(),
                     SourceEntity = chosen.Source,
                     DestinationEntity = chosen.Target,
                     Cardinality = ResolveCardinality(chosen),
@@ -70,16 +67,14 @@ namespace TEXTER.Logic.Phases._04_Resolve_relations
                 resolvedRelations.Add(rel);
             }
 
-            // Assign once, after resolving.
             context.CurrentModel.Relationships = resolvedRelations;
 
-            // Validate endpoints; remove invalid ones.
             RemoveRelationsWithMissingEndpoints(context);
 
-            context.CurrentModel.Print(context);
+        //    context.CurrentModel.Print(context);
 
-            Console.WriteLine("ERRORS");
-            Console.WriteLine(string.Join("\n", context.Errors));
+         //  Console.WriteLine("ERRORS");
+           // Console.WriteLine(string.Join("\n", context.Errors));
 
             return Task.CompletedTask;
         }
@@ -89,13 +84,9 @@ namespace TEXTER.Logic.Phases._04_Resolve_relations
             string a,
             string b)
         {
-            // forward: a -> b
             var forward = PickBest(list.Where(x => x.Source == a && x.Target == b).ToList());
-            // backward: b -> a
             var backward = PickBest(list.Where(x => x.Source == b && x.Target == a).ToList());
 
-            // If the sources/targets don't exactly match a/b (possible naming drift),
-            // fallback: pick best overall as "forward" so we still keep a relationship.
             if (forward is null && backward is null)
                 forward = PickBest(list);
 
@@ -107,11 +98,6 @@ namespace TEXTER.Logic.Phases._04_Resolve_relations
             if (forward is null) return backward!;
             if (backward is null) return forward;
 
-            // Prefer the candidate with stronger evidence.
-            // Evidence priority:
-            // 1) Has quantifier text
-            // 2) Has non-unknown modality
-            // 3) Otherwise keep forward (stable tie-break)
             var forwardScore = EvidenceScore(forward);
             var backwardScore = EvidenceScore(backward);
             return forwardScore >= backwardScore ? forward : backward;
@@ -172,7 +158,6 @@ namespace TEXTER.Logic.Phases._04_Resolve_relations
                 .First();
         }
 
-        // default kardinalnost je (0,M)
         private static TEXTER.Domain.Cardinality DefaultUnknownCardinality()
             => new TEXTER.Domain.Cardinality { LowerBound = 0, UpperBound = -1 };
 
@@ -189,7 +174,6 @@ namespace TEXTER.Logic.Phases._04_Resolve_relations
 
         private static int ResolveLowerBound(string modality, string quantifier)
         {
-            // Quantifier-driven
             return quantifier switch
             {
                 "optional" => 0,

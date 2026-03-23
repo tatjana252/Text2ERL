@@ -20,7 +20,11 @@ namespace TEXTER.Logic.Phases._02_Resolve_entities
 
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             var response = JsonSerializer.Deserialize<PreprocessingResult>(relResult, options);
-            response.Print(context);
+            //  response.Print(context);
+
+            var ent = string.Join(',', response.EntityCandidates.Where(e => !context.PreprocessingResult.PropertyCandidates.Any(p => p.Owner == e.Name)).Select(e => e.Name));
+
+            context.Errors.Add("Reason whether these should be entities " + ent);
 
             context.CurrentModel.Entities = response.EntityCandidates.Select(ec => new Entity
             {

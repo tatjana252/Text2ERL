@@ -19,14 +19,14 @@ namespace TEXTER.Logic.Phases._05_Resolve_errors
                 $"Errors: {string.Join("; ", context.Errors)}"
             );
 
-            Console.WriteLine("pre final");
-            context.CurrentModel.Print(context);
+//             Console.WriteLine("pre final");
+      //      context.CurrentModel.Print(context);
 
             var resolvedModel = JsonSerializer.Deserialize<ErlModel>(json)!;
             context.CurrentModel = ApplySensibleAdjustments(context.CurrentModel, resolvedModel, preprocessedJson);
 
-            Console.WriteLine("Final");
-            context.CurrentModel.Print(context);
+            //Console.WriteLine("Final");
+          //  context.CurrentModel.Print(context);
         }
 
         private static ErlModel ApplySensibleAdjustments(ErlModel current, ErlModel resolved, string preprocessedRequirements)

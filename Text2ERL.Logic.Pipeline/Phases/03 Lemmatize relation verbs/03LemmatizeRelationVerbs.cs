@@ -13,22 +13,25 @@ namespace TEXTER.Logic.Phases._03_Lemmatize_relation_verbs
     {
         public async Task ExecuteAsync(PipelineContext context)
         {
-            LemmatizeRelationVerbsChatClient chatClient = new LemmatizeRelationVerbsChatClient();
+            LemmatizeRelationVerbsChatClient chatClient = new LemmatizeRelationVerbsChatClient(context.CurrentModel.Entities.Select(e => e.Name).ToList());
             var rels = context.PreprocessingResult.RelationCandidates.Select(r => new { r.Verb, r.VerbLemma });
-            string relPrompt = $"For these relations: {JsonSerializer.Serialize(rels)}, define a lemma for each verb.";
+            string relPrompt = $"Textual description: {context.TextualDescription}, Model: {JsonSerializer.Serialize(context.PreprocessingResult)}.";
             string relResult = await chatClient.SendMessageAsync(relPrompt);
-            using var doc = JsonDocument.Parse(relResult);
-            var arr = doc.RootElement.GetProperty("relationCandidates").GetRawText();
-            var lemmas = JsonSerializer.Deserialize<List<RelationCandidate>>(
-                arr,
+            var relations = JsonSerializer.Deserialize<RelationResult>(
+                relResult,
                 new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
-            ) ?? new List<RelationCandidate>();
+            ) ?? new RelationResult();
 
-            foreach (var candidate in context.PreprocessingResult.RelationCandidates)
-                candidate.VerbLemma = lemmas.FirstOrDefault(l => l.Verb == candidate.Verb)?.VerbLemma;
+            ValidateRelations(relations, context);
 
-            context.PreprocessingResult.Print(context);
+            context.Relations = relations;
+        }
 
+        private void ValidateRelations(RelationResult relations, PipelineContext context)
+        {
+            //ovde treba proveriti da li sve sto se odnosi na relaciju spada u istu grupu, odnosno povezuje iste ...
+
+            //mada mozemo imati i sa vise od dva
         }
     }
 }

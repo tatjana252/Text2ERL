@@ -33,7 +33,7 @@ for (int i = 0; i < 3; i++)
     await runner.Run(context);
 
     var model = context.CurrentModel;
-
+    model.Print(context);
 }
 
 Console.ReadLine();

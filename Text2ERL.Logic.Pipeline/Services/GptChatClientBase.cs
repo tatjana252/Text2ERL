@@ -1,5 +1,6 @@
 ﻿using OpenAI;
 using OpenAI.Chat;
+using System.ClientModel;
 using System.Text;
 
 namespace TEXTER.Logic.Services { 
@@ -14,7 +15,13 @@ namespace TEXTER.Logic.Services {
 
         protected GptChatClientBase()
         {
-            var openai = new OpenAIClient(ApiKey);
+            
+            var openai = new OpenAIClient(new ApiKeyCredential(ApiKey), new OpenAIClientOptions
+            {
+                NetworkTimeout = TimeSpan.FromMinutes(5),
+                RetryPolicy = null,
+               
+            });
             _client = openai.GetChatClient(Model);
             Options = new ChatCompletionOptions();
         }

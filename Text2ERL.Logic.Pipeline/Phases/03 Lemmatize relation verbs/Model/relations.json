@@ -1,24 +1,74 @@
 {
-  "title": "lemmatize_relations",
+  "title": "relation_groups",
   "type": "object",
   "additionalProperties": false,
-  "required": [ "relationCandidates" ],
+  "required": [ "relationGroups" ],
   "properties": {
-    "relationCandidates": {
-      "title": "RelationCandidates",
+    "relationGroups": {
       "type": "array",
-      "minItems": 0,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [ "verb", "verbLemma" ],
+        "required": [ "name", "relations" ],
         "properties": {
-
-          "verb": { "type": "string" },
-          "verbLemma": {
+          "name": {
             "type": "string",
-            "description": "Lemma of the verb or empty string if unknown. If the verb is a preposition, leave only preposition."
+            "description": "Normalized name of the relationship."
+          },
+          "relations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/relationCandidate"
+            }
           }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "relationCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sentenceId",
+        "source",
+        "verb",
+        "verbLemma",
+        "target",
+        "cues"
+      ],
+      "properties": {
+        "sentenceId": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "verb": {
+          "type": "string"
+        },
+        "verbLemma": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "cues": {
+          "$ref": "#/$defs/relationCues"
+        }
+      }
+    },
+    "relationCues": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "modality", "quantifierText" ],
+      "properties": {
+        "modality": {
+          "type": "string"
+        },
+        "quantifierText": {
+          "type": "string"
         }
       }
     }
